@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'self' https://api.github.com;manifest-src 'self'">
+<meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Мастер">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<title>Мастер</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--p:#101012;--p2:#19191c;--ln:#2a2a2f;--tx:#f5f5f6;--mu:#97979f;--r:#e5192b;--r2:#ff4a58;--rd:#3a0b10}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{background:#000}
+body{margin:0;background:radial-gradient(120% 38% at 50% -4%,#4a0a12,transparent 70%) no-repeat,#000;color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;padding:calc(14px + env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom));max-width:760px;margin-inline:auto;font-variant-numeric:tabular-nums;touch-action:manipulation}
+[hidden]{display:none!important}
+h1{font-size:26px;margin:0;font-weight:800;letter-spacing:-.02em}h2{font-size:18px;margin:0 0 12px;font-weight:700}
+.sub,.hint{color:var(--mu);font-size:13px}.hint{line-height:1.5;margin:8px 0}
+header{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.mark{width:42px;height:42px;border-radius:12px;background:var(--r);display:grid;place-items:center;font-weight:900;font-size:24px;box-shadow:0 0 24px #e5192b66}
+button{font:inherit;font-size:14px;font-weight:650;border:1px solid var(--ln);border-radius:12px;padding:12px 14px;background:var(--p2);color:var(--tx)}
+button:active{transform:scale(.97)}button.pri{background:var(--r);border-color:var(--r)}button.dng{background:var(--rd);border-color:#6a1520;color:#ffb3ba}button:disabled{opacity:.5}
+.panel{background:var(--p);border:1px solid var(--ln);border-left:3px solid var(--r);border-radius:16px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wide{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:6px;margin:8px 0}.field label{font-size:13px;color:var(--mu)}
+input,select,textarea{width:100%;min-width:0;min-height:46px;border:1px solid var(--ln);border-radius:11px;padding:12px;background:#000;color:var(--tx);font:inherit;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--r);outline-offset:-1px}textarea{min-height:76px;resize:vertical}
+input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--r)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.metric{background:#000;border:1px solid var(--ln);padding:12px;border-radius:13px;min-width:0}.metric small{display:block;color:var(--mu);font-size:12px;margin-bottom:6px}.metric strong{font-size:21px;overflow-wrap:anywhere}
+.metric.hot{border-color:var(--r);box-shadow:inset 0 0 18px #e5192b40}.neg{color:var(--r2)}
+.st{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:14px}.line:last-child{border:0}
+.order{border:1px solid var(--ln);background:#000;border-radius:13px;padding:12px;margin:9px 0}.ot{display:flex;justify-content:space-between;gap:10px}
+.pill{font-size:11px;border-radius:20px;padding:4px 9px;background:var(--rd);color:#ffb3ba;white-space:nowrap;height:fit-content}
+.meta{color:var(--mu);font-size:12px;margin-top:6px;line-height:1.5}.ob{display:flex;gap:7px;margin-top:10px}.ob button{padding:8px 11px;font-size:12px}
+.empty{text-align:center;color:var(--mu);padding:25px 8px}.toggle{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:13px;margin:8px 0}.toggle input{width:20px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#000000e6;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--ln);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5;max-width:760px;margin:auto}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--mu);font-size:11px;padding:6px 2px}nav button.on{color:var(--r2)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#auth{min-height:80vh;display:flex;align-items:center}.box{width:100%}
+.seg{display:flex;gap:6px;margin:6px 0}.seg button{flex:1;padding:10px 4px;font-size:13px}.seg button.on{background:var(--r);border-color:var(--r)}
+.err{color:var(--r2);min-height:20px;font-size:13px;margin:10px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--r);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:90%}#toast.on{opacity:1;transform:translate(-50%,0)}
+table{border-collapse:collapse;font-size:12px;white-space:nowrap}td,th{border-bottom:1px solid var(--ln);padding:6px 8px;text-align:left}th{color:var(--r2)}
+</style></head><body>
+<div id="auth"><div class="box">
+<header><div class="mark">М</div><div><h1>Мастер</h1><div class="sub">Учёт заказов. Данные шифруются на устройстве</div></div></header>
+<div class="seg"><button data-a="fIn" class="on">Вход</button><button data-a="fUp">Регистрация</button><button data-a="fRs">Восстановить</button></div>
+<form id="fIn" class="panel"><div class="field"><label>Логин</label><input name="l" autocomplete="username" autocapitalize="none" autocorrect="off" required></div><div class="field"><label>Пароль</label><input name="p" type="password" autocomplete="current-password" required></div><div class="actions"><button class="pri" data-t="Войти">Войти</button></div></form>
+<form id="fUp" class="panel" hidden><div class="field"><label>Логин (3–24 символа)</label><input name="l" autocomplete="username" autocapitalize="none" autocorrect="off" required></div><div class="field"><label>Пароль (от 8 символов)</label><input name="p" type="password" autocomplete="new-password" required></div><div class="field"><label>Повторите пароль</label><input name="p2" type="password" autocomplete="new-password" required></div><p class="hint">Пароль восстановить нельзя: без него данные не расшифровать. Делайте копию в разделе «Настройки».</p><div class="actions"><button class="pri" data-t="Создать аккаунт">Создать аккаунт</button></div></form>
+<div id="fRs" class="panel" hidden><p class="hint">Файл копии (.json), скачанный из приложения:</p><button type="button" id="rfb" style="width:100%">Выбрать файл копии</button><input type="file" id="rf" accept=".json,application/json" hidden>
+<form id="fGh"><p class="hint">Или копия из приватного репозитория GitHub:</p><div class="field"><label>Логин аккаунта</label><input name="l" autocapitalize="none" required></div><div class="field"><label>Репозиторий (владелец/название)</label><input name="r" autocapitalize="none" required></div><div class="field"><label>Токен GitHub</label><input name="t" type="password" autocomplete="off" required></div><div class="actions"><button class="pri" data-t="Загрузить копию">Загрузить копию</button></div></form></div>
+<p class="err" id="err"></p></div></div>
+
+<div id="app" hidden>
+<header><div class="mark">М</div><div><h1>Мастер</h1><div class="sub" id="who"></div></div></header>
+<main>
+<section id="stats"><div class="panel"><div class="st"><h2>Итоги за период</h2><select id="period" style="width:auto;min-height:40px;padding:8px"><option value="month">Этот месяц</option><option value="all">Всё время</option><option value="7">7 дней</option><option value="30">30 дней</option></select></div><div class="grid" id="metrics"></div><div style="margin-top:13px" id="breakdown"></div></div>
+<div class="panel"><h2>Как считается</h2><div class="hint">Твоя доля = (сумма заказа − запчасти, если включено вычитание) × процент мастера. Остаток = доля − такси − прочие расходы. Для отказа укажи фактически оплаченную диагностику (или 0 ₽).</div></div></section>
+<section id="add" hidden><div class="panel"><h2 id="formTitle">Добавить заказ</h2><form id="orderForm"><div class="grid">
+<div class="field"><label for="date">Дата</label><input id="date" type="date" required></div>
+<div class="field"><label for="kind">Направление</label><select id="kind"><option>Холодильник</option><option>Кондиционер</option><option>Электроника</option><option>Другое</option></select></div>
+<div class="field wide"><label for="status">Результат выезда</label><select id="status"><option value="repair">Ремонт выполнен</option><option value="refusal">Отказ от ремонта / диагностика</option></select></div>
+<div class="field"><label for="amount">Сумма клиента, ₽</label><input id="amount" type="number" inputmode="decimal" min="0" step="any" required></div>
+<div class="field"><label for="parts">Запчасти за твой счёт, ₽</label><input id="parts" type="number" inputmode="decimal" min="0" step="any" value="0"></div>
+<div class="field"><label for="taxi">Такси за выезд, ₽</label><input id="taxi" type="number" inputmode="decimal" min="0" step="any" value="1000"></div>
+<div class="field"><label for="other">Другие расходы, ₽</label><input id="other" type="number" inputmode="decimal" min="0" step="any" value="0"></div>
+<div class="field wide"><label for="client">Клиент / адрес</label><input id="client" placeholder="Имя, район, модель"></div>
+<div class="field wide"><label for="note">Неисправность, что сделано</label><textarea id="note"></textarea></div>
+</div><div class="actions"><button class="pri" id="saveBtn">Сохранить заказ</button><button type="button" id="clearForm">Очистить</button></div></form></div></section>
+<section id="list" hidden><div class="panel"><h2>Журнал заказов</h2><div class="actions" style="margin:0 0 10px"><button id="xlsx" class="pri">Скачать в Excel</button><button id="csv">Зашифрованная выгрузка</button><button id="csvOpen">Открыть выгрузку</button><input type="file" id="csvF" hidden></div><p class="hint">Excel-файл скачивается без шифрования. Зашифрованная выгрузка открывается только здесь, после входа.</p><div id="csvView"></div><div class="field"><input id="search" placeholder="Поиск по клиенту и заметкам"></div><div id="orders"></div></div></section>
+<section id="settings" hidden>
+<div class="panel"><h2>Расчёт</h2><div class="grid"><div class="field"><label for="share">Твоя доля, %</label><input id="share" type="number" inputmode="decimal" min="0" max="100"></div><div class="field"><label for="defaultTaxi">Такси по умолчанию, ₽</label><input id="defaultTaxi" type="number" inputmode="decimal" min="0"></div><div class="field wide"><label for="lockMin">Автоблокировка</label><select id="lockMin"><option value="1">Через 1 минуту</option><option value="5">Через 5 минут</option><option value="15">Через 15 минут</option><option value="0">Никогда</option></select></div></div><label class="toggle"><input id="deductParts" type="checkbox"> Вычитать запчасти до деления</label><div class="actions"><button class="pri" id="saveSettings">Сохранить настройки</button></div></div>
+<div class="panel"><h2>Копия</h2><p class="hint">Файл копии зашифрован вашим паролем. Восстановить его можно на экране входа.</p><div class="actions"><button id="backup">Скачать копию</button><button id="rfb2">Импорт из файла</button><input type="file" id="rf2" accept=".json,application/json" hidden></div>
+<h2 style="margin-top:18px">Копия на GitHub</h2><p class="hint">Нужен приватный репозиторий и токен с правом Contents: Read and write. Токен хранится в зашифрованном виде.</p>
+<div class="field"><label for="ghRepo">Репозиторий (владелец/название)</label><input id="ghRepo" autocapitalize="none" placeholder="ivan/master-backup"></div><div class="grid"><div class="field"><label for="ghBranch">Ветка</label><input id="ghBranch" autocapitalize="none"></div><div class="field"><label for="ghToken">Токен</label><input id="ghToken" type="password" autocomplete="off"></div></div>
+<label class="toggle"><input id="ghAuto" type="checkbox"> Автокопия через 20 секунд после изменений</label>
+<div class="actions"><button id="ghSave">Сохранить</button><button class="pri" id="ghNow">Копия сейчас</button><button id="ghPull">Вернуть</button></div><p class="hint" id="ghLast"></p></div>
+<div class="panel"><h2>Безопасность</h2><form id="fPw"><div class="grid"><div class="field"><label>Старый пароль</label><input name="o" type="password" autocomplete="current-password" required></div><div class="field"><label>Новый пароль</label><input name="n" type="password" autocomplete="new-password" required></div></div><div class="actions"><button class="pri" data-t="Сменить пароль">Сменить пароль</button><button type="button" id="lockNow">Заблокировать</button></div></form>
+<h2 style="margin-top:18px">Журнал событий</h2><p class="hint">Хранится в зашифрованном виде.</p><div id="evs"></div></div>
+<div class="panel"><h2>Прочее</h2><div class="actions"><button class="dng" id="delAll">Удалить все заказы</button></div><p class="hint">Установка на iPhone: откройте адрес в Safari, нажмите «Поделиться», затем «На экран „Домой“». Подробности в файле ИНСТРУКЦИЯ.txt.</p></div>
+</section></main>
+<nav><button class="on" data-tab="stats"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Итоги</button><button data-tab="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Заказ</button><button data-tab="list"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>Журнал</button><button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg>Настройки</button></nav>
+</div><div id="toast"></div><script src="app.js"></script></body></html>
