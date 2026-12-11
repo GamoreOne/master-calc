@@ -7,7 +7,7 @@ const esc=s=>T(s,2000).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const rub=n=>{n=Math.round(n)||0;return(n<0?'−':'')+Math.abs(n).toLocaleString('ru-RU')+' ₽'};
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const users=()=>JSON.parse(LS.mc2_users||'{}');
-let dek,uid,data,sec,editing=null,saveQ=Promise.resolve(),ghT,lastAct=Date.now();
+let dek,uid,data,sec,editing=null,saveQ=Promise.resolve(),ghT,ghN=0,lastAct=Date.now();
 
 /* ---- шифрование: пароль -> PBKDF2 -> ключ-обёртка; случайный ключ данных (AES-256-GCM) хранится только в обёрнутом виде ---- */
 const kek=async(pw,salt,it)=>S.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},await S.importKey('raw',E.encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['wrapKey','unwrapKey']);
@@ -21,14 +21,15 @@ const KINDS=['Холодильник','Кондиционер','Электрон
 const co=o=>({id:T(o.id,40).replace(/[^\w-]/g,'')||hex(8),date:/^\d{4}-\d\d-\d\d$/.test(o.date)?o.date:today(),kind:KINDS.includes(o.kind)?o.kind:'Другое',status:o.status==='refusal'?'refusal':'repair',amount:N(o.amount),parts:N(o.parts),taxi:N(o.taxi),other:N(o.other),client:T(o.client,120),note:T(o.note,1000),ts:N(o.ts)||Date.now()});
 const cs=s=>({share:Math.min(100,N(s?.share??50)),taxi:N(s?.taxi??1000),deductParts:s?.deductParts!==false,lock:[0,1,5,15].includes(+s?.lock)?+s.lock:5});
 const cd=d=>({orders:(Array.isArray(d?.orders)?d.orders:[]).map(co),settings:cs(d?.settings),events:(Array.isArray(d?.events)?d.events:[]).slice(-200).map(e=>({t:N(e.t),m:T(e.m,120)}))});
+const hs=s=>{let h=0;for(let i=0;i<s.length;i++)h=Math.imul(31,h)+s.charCodeAt(i)|0;return h},sig=()=>hs(JSON.stringify([data.orders,data.settings,users()[uid]?.w]));
 const ev=m=>{data.events=[...data.events,{t:Date.now(),m}].slice(-200)};
-const persist=()=>saveQ=saveQ.then(async()=>{if(!dek)return;LS['mc2_d_'+uid]=JSON.stringify(await seal(data,uid+'d'));LS['mc2_s_'+uid]=JSON.stringify(await seal(sec,uid+'s'));if(sec.gh.auto&&sec.gh.token){clearTimeout(ghT);ghT=setTimeout(()=>ghPush(true),2e4)}}).catch(e=>toast('Ошибка сохранения: '+(e.message||e)));
+const persist=()=>saveQ=saveQ.then(async()=>{if(!dek)return;LS['mc2_d_'+uid]=JSON.stringify(await seal(data,uid+'d'));LS['mc2_s_'+uid]=JSON.stringify(await seal(sec,uid+'s'));if(sec.gh.auto&&sec.gh.token&&sig()!==sec.gh.sent){clearTimeout(ghT);ghT=setTimeout(()=>ghPush(true),5e3*2**Math.min(ghN,6))}}).catch(e=>toast('Ошибка сохранения: '+(e.message||e)));
 
 /* ---- вход, регистрация ---- */
 const err=m=>{$('err').textContent=m||''},msg=m=>dek?toast(m):err(m);
 const fail=()=>{const f=JSON.parse(LS.mc2_f||'{}');f.n=(f.n||0)+1;if(f.n>=5)f.until=Date.now()+Math.min(900,30*2**(f.n-5))*1e3;LS.mc2_f=JSON.stringify(f)};
 async function enter(id,k){dek=k;uid=id;try{const d=LS['mc2_d_'+id],s=LS['mc2_s_'+id];data=cd(d?await unseal(JSON.parse(d),id+'d'):{});sec=s?await unseal(JSON.parse(s),id+'s'):{}}catch{dek=null;throw'Данные повреждены или изменены'}
- sec.gh=Object.assign({repo:'',branch:'main',token:'',auto:false,last:''},sec.gh);lastAct=Date.now();ev('Вход');document.querySelectorAll('#auth form').forEach(f=>f.reset());await persist();showApp()}
+ sec.gh=Object.assign({repo:'',branch:'main',token:'',auto:false,last:'',sent:0},sec.gh);lastAct=Date.now();ev('Вход');document.querySelectorAll('#auth form').forEach(f=>f.reset());await persist();showApp()}
 async function login(name,pw){const f=JSON.parse(LS.mc2_f||'{}');if(f.until>Date.now())throw'Слишком много попыток. Подождите '+Math.ceil((f.until-Date.now())/1e3)+' с';
  const e=Object.entries(users()).find(([,u])=>u.name.toLowerCase()===name.trim().toLowerCase());let k;
  try{if(!e)throw 0;k=await unwrap(e[1],e[0],await kek(pw,ub(e[1].salt),e[1].it),false)}catch{fail();throw'Неверный логин или пароль'}
@@ -114,10 +115,11 @@ $('csvF').onchange=async e=>{try{const p=JSON.parse(await e.target.files[0].text
 const ghReq=(g,m,p,acc,b)=>fetch('https://api.github.com/repos/'+g.repo+p,{method:m,headers:{Authorization:'Bearer '+g.token,Accept:acc||'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:b&&JSON.stringify(b)});
 const ghPath=()=>'backups/'+encodeURIComponent(users()[uid].name)+'.json';
 async function ghPush(quiet){const g=sec?.gh;if(!dek||!g?.repo||!g.token)return quiet||toast('Укажите репозиторий и токен');
+ if(quiet&&sig()===g.sent)return;const s0=sig();
  try{const rp=await ghReq(g,'GET','');if(!rp.ok)throw'репозиторий недоступен ('+rp.status+')';if(!(await rp.json()).private)throw'репозиторий публичный, нужен приватный';
   const p='/contents/'+ghPath(),r=await ghReq(g,'GET',p+'?ref='+encodeURIComponent(g.branch));let sha;if(r.ok)sha=(await r.json()).sha;else if(r.status!==404)throw'ошибка '+r.status;
   const b={message:'backup '+new Date().toISOString(),content:b64(E.encode(JSON.stringify(await pkg()))),branch:g.branch};if(sha)b.sha=sha;
-  const w=await ghReq(g,'PUT',p,0,b);if(!w.ok)throw'запись не удалась ('+w.status+')';g.last='Копия сохранена: '+new Date().toLocaleString('ru-RU');ev('Копия на GitHub')}catch(e){g.last='Ошибка копии: '+(e.message||e)}
+  const w=await ghReq(g,'PUT',p,0,b);if(!w.ok)throw'запись не удалась ('+w.status+')';g.last='Копия сохранена: '+new Date().toLocaleString('ru-RU');ev('Копия на GitHub');g.sent=s0;ghN=0}catch(e){ghN++;g.last='Ошибка копии: '+(e.message||e)}
  persist();$('ghLast').textContent=g.last}
 $('ghSave').onclick=()=>{const r=$('ghRepo').value.trim();if(r&&!/^[\w.-]+\/[\w.-]+$/.test(r))return toast('Репозиторий: владелец/название');const g=sec.gh;g.repo=r;g.branch=$('ghBranch').value.trim()||'main';g.auto=$('ghAuto').checked;if($('ghToken').value.trim())g.token=$('ghToken').value.trim();$('ghToken').value='';persist();fill();toast('Сохранено')};
 $('ghNow').onclick=()=>ghPush();
